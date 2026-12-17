@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ngữ pháp CX2 · Bài 11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: lớp học xưởng, rõ ràng, vui, chữ to dễ đọc khi chia sẻ màn hình
+   IDEA: phiếu kiểm tra QC — mỗi trò chơi là một hạng mục kiểm, đạt thì đóng dấu 合格
+   PICTURE: phiếu 5 ô hạng mục kiểm + dấu 待检 / 检查中 / 合格 và câu báo cáo tiếng Trung
+   COLOUR and TYPE: cam an toàn lao động, xanh công nhân, vàng nhãn cảnh báo; Be Vietnam Pro + Noto Sans SC
+   LAYOUT: dải cam đầu trang chứa bảng tiến độ, thanh tab, khu chơi một cột rộng */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1d232b,#eef0f3);--mut:light-dark(#5b6573,#a5adb8);
+--panel:light-dark(#f5f6f8,#1b1f25);--line:light-dark(#e1e5ea,#2c323b);
+--brand:light-dark(#e8590c,#c94c0a);--deep:light-dark(#1f3a93,#9db1ff);--tag:#ffd23f;
+--ok:light-dark(#1f9d55,#3ccf7d);--okbg:light-dark(#e3f6ea,#123322);--bad:light-dark(#d64545,#ff7b7b);--badbg:light-dark(#fbe9e9,#3a1717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.nopy .py{display:none!important}
+.py{color:var(--mut);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.top{background:var(--brand);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 24px}
+.top h1{margin:0 0 4px;font-size:clamp(26px,4vw,40px);line-height:1.1;text-wrap:balance}
+.top p{margin:0;opacity:.92}
+.board{margin-top:18px;background:rgba(0,0,0,.18);border-radius:14px;padding:14px}
+.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.slot{height:54px;border-radius:8px;background:rgba(255,255,255,.18);display:flex;align-items:flex-end;padding:4px 6px;font-size:12px;line-height:1.2;position:relative;overflow:hidden}
+.slot.on{background:var(--tag);color:#1d232b;font-weight:600}
+.report{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:10px}
+.report .zh{font-size:22px;font-weight:700}
+.report .py{color:#fff;opacity:.85}
+.stamp{background:#fff;color:var(--brand);border-radius:6px;padding:1px 8px;font-weight:800;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;padding:8px max(5vw,16px);align-items:center}
+.tab{border:0;background:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px}
+.tab.on{background:var(--deep);color:var(--bg)}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px}
+.chip.on{border-color:var(--deep);color:var(--deep);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+h2{font-size:26px;margin:8px 0 14px}
+h3{font-size:19px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gcard{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.gcard b{font-size:17px}.gcard small{color:var(--mut)}
+.gcard .best{margin-top:auto;font-size:13px;color:var(--ok);font-weight:600}
+.gcard:hover{border-color:var(--brand)}
+.teams{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;padding:10px 12px;border-radius:12px;background:var(--panel)}
+.score{font-weight:800;padding:6px 12px;border-radius:10px;border:2px solid transparent}
+.score.cur{border-color:var(--brand)}
+.ghead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+.ghead span{color:var(--mut);margin-left:auto}
+.back{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px}
+.turn{display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:999px;font-weight:700;background:var(--tag);color:#1d232b}
+.qbox{background:var(--panel);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px}
+.qbox .big{font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1.2}
+.qbox .sent{font-size:clamp(22px,4vw,30px);line-height:1.5}
+.blank{display:inline-block;min-width:2.6em;border-bottom:3px solid var(--brand);margin:0 4px}
+.qbox .hint{color:var(--mut);margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:56px;display:flex;flex-direction:column;gap:2px}
+.opt .zh{font-size:20px}
+.opt:hover:not(:disabled){border-color:var(--deep)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{min-height:30px;margin-top:14px}
+.fbline{padding:12px 14px;border-radius:12px;background:var(--panel);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.next{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;min-height:48px;margin-top:12px}
+.spk{border:0;background:var(--deep);color:var(--bg);border-radius:999px;width:36px;height:36px;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
+.spk.lg{width:72px;height:72px}
+.spk svg{width:55%;height:55%}
+.progress{height:26px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px auto 12px;max-width:420px}
+.progress i{display:block;height:100%;background:var(--brand)}
+.arrow{font-size:48px;line-height:1;display:block;margin-bottom:6px;color:var(--brand)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-height:72px;padding:8px;font-size:16px}
+.tile.zh{font-size:24px}
+.tile.sel{border-color:var(--deep);background:var(--panel)}
+.tile.done{visibility:hidden}
+.tile.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.tile.shake{animation:none}}
+.ans,.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;padding:10px;border-radius:12px;justify-content:center}
+.ans{border:2px dashed var(--line);margin-bottom:10px}
+.tok{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;font-size:22px;min-height:48px}
+.ans .tok{border-color:var(--deep)}
+.result{text-align:center;padding:24px;background:var(--panel);border-radius:16px}
+.result .big{font-size:48px;font-weight:800;color:var(--brand)}
+.vgroup{margin-bottom:8px}
+.vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.vcard{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:2px;text-align:left}
+.vcard .zh{font-size:30px;font-weight:700;line-height:1.2}
+.vcard .vi{font-weight:600}
+.vcard .note{font-size:13px;color:var(--mut)}
+.vcard .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hidevi .vcard:not(.show) .vi,.hidevi .vcard:not(.show) .note{filter:blur(6px);user-select:none}
+.line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .zh{font-size:20px}
+.line .who{font-weight:800;color:var(--brand);width:22px;flex:none;padding-top:4px}
+.line .vi{color:var(--ink)}
+.hidevs .line .vi{display:none}
+.gram{background:var(--panel);border-radius:14px;padding:4px 16px 10px;margin-bottom:12px}
+.gram h3{margin-top:14px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details .ansbox{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.lead{color:var(--mut);margin-top:-6px}
+.warn{background:var(--badbg);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none}
+@media(max-width:600px){.bar{position:static}.slot{font-size:0;height:34px}.tools{margin-left:0}.tab{padding:8px 10px}}
+
+.vex{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.vcard .vex .zh{font-size:18px;font-weight:400}
+.vex .spk{width:28px;height:28px}
+.hidevi .vcard{cursor:pointer}
+html{scroll-padding-top:72px}
+h4{font-size:15px;margin:18px 0 8px;color:var(--deep)}
+.mean{margin:0 0 4px;font-size:17px}
+.gram{padding:6px 18px 16px;margin-bottom:16px;scroll-margin-top:72px}
+.forms{display:grid;gap:8px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lab{display:inline-block;font-size:12px;font-weight:700;background:var(--tag);color:#1d232b;border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.fm{font-weight:700;font-size:16px}
+.fm .zh,.fm b{color:var(--brand)}
+.exl{display:flex;gap:10px;align-items:flex-start}
+.exl .zh{font-size:19px}
+.exl .vi{font-size:15px}
+.tips{margin:4px 0;padding-left:20px}.tips li{margin:5px 0}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.cbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.prac{background:var(--bg);border-left:4px solid var(--brand);border-radius:8px;padding:6px 14px 12px;margin:16px 0 0}
+.pitem{border-top:1px solid var(--line);padding:12px 0}
+.pitem:first-of-type{border-top:0}
+.phead{font-size:17px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.wrongzh{font-size:20px;color:var(--bad);text-decoration:underline wavy;text-underline-offset:5px}
+.pin{width:100%;font-size:20px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);resize:vertical;margin-top:4px}
+.pin:focus{outline:none;border-color:var(--deep)}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.pres{font-weight:700}
+.pans{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--okbg);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.pans .zh{font-size:20px}
+.pans[hidden]{display:none}
+.teach{background:var(--bg);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;margin:14px 0 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.toc a{color:var(--deep);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:14px}
+.dirs{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px 3px 3px;font-size:14px}
+.dchip .spk{width:28px;height:28px}
+.dchip .zh{font-size:18px;font-weight:700}
+.big2{font-size:clamp(22px,4vw,30px)}
+.judge{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.judge .opt{align-items:center;min-width:140px;font-weight:700;font-size:18px}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.gram{padding:4px 12px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Luyện ngữ pháp CX2 · Bài 11</h1>
+  <p>Báo cáo lỗi · câu chữ 把 · câu bị động 被 · 18 từ mở rộng</p>
+  <div class="board" aria-label="Phiếu kiểm tra luyện tập">
+    <div class="slots" id="slots"></div>
+    <div class="report"><span class="stamp" id="stamp">待检</span><span class="zh" id="repzh"></span><span class="py" id="reppy"></span></div>
+  </div>
+</header>
+<nav class="bar">
+  <button class="tab" data-view="ly-thuyet">Lý thuyết</button>
+  <button class="tab" data-view="tu-moi">Từ mở rộng</button>
+  <button class="tab" data-view="bai-tap">Bài tập</button>
+  <button class="tab" data-view="noi">Nói theo tình huống</button>
+  <div class="tools">
+    <button class="chip" id="pyBtn">Pinyin</button>
+    <button class="chip" id="rateBtn">Tốc độ đọc: chậm</button>
+  </div>
+</nav>
+<main id="main"></main>
+<script>
+window.CFG={
+key:"cx2b11g",lesson:"Bài 11",
+VOC:[
+["Thao tác hay dùng với 把",[
+ ["放","fàng","đặt, để","把工具放在这里。","bǎ gōngjù fàng zài zhèlǐ.","Để dụng cụ ở đây."],
+ ["拿","ná","lấy, cầm","把样品拿过来。","bǎ yàngpǐn ná guòlái.","Mang mẫu qua đây."],
+ ["搬","bān","bê, chuyển","把箱子搬到仓库。","bǎ xiāngzi bān dào cāngkù.","Chuyển thùng đến kho."],
+ ["贴","tiē","dán","把标签贴上。","bǎ biāoqiān tiē shàng.","Dán nhãn lên."],
+ ["擦","cā","lau","把机器擦干净。","bǎ jīqì cā gānjìng.","Lau máy cho sạch."],
+ ["修","xiū","sửa (máy, đồ)","把机器修好。","bǎ jīqì xiū hǎo.","Sửa xong máy."],
+ ["填","tián","điền (biểu mẫu)","把表格填好。","bǎ biǎogé tián hǎo.","Điền xong biểu mẫu."],
+ ["关","guān","tắt, đóng","把机器关掉。","bǎ jīqì guāndiào.","Tắt máy đi."]]],
+["Đồ vật trong xưởng",[
+ ["机器","jīqì","máy móc","机器修好了。","jīqì xiū hǎo le.","Máy sửa xong rồi."],
+ ["箱子","xiāngzi","thùng, hộp to","这个箱子很重。","zhège xiāngzi hěn zhòng.","Thùng này rất nặng."],
+ ["照片","zhàopiàn","ảnh","把照片发给我。","bǎ zhàopiàn fā gěi wǒ.","Gửi ảnh cho tôi."],
+ ["手套","shǒutào","găng tay","请戴手套。","qǐng dài shǒutào.","Hãy đeo găng tay."]]],
+["Việc hay gặp với 被",[
+ ["弄坏","nònghuài","làm hỏng","机器被弄坏了。","jīqì bèi nònghuài le.","Máy bị làm hỏng rồi."],
+ ["弄脏","nòngzāng","làm bẩn","产品被弄脏了。","chǎnpǐn bèi nòngzāng le.","Sản phẩm bị làm bẩn rồi."],
+ ["压坏","yāhuài","đè hỏng","箱子被压坏了。","xiāngzi bèi yāhuài le.","Thùng bị đè hỏng rồi."],
+ ["拿错","nácuò","lấy nhầm","手套被拿错了。","shǒutào bèi nácuò le.","Găng tay bị lấy nhầm rồi."],
+ ["表扬","biǎoyáng","khen, biểu dương","他被主管表扬了。","tā bèi zhǔguǎn biǎoyáng le.","Anh ấy được quản lý khen."],
+ ["扣钱","kòu qián","trừ tiền","他被扣钱了。","tā bèi kòu qián le.","Anh ấy bị trừ tiền rồi."]]]],
+DIALOG:[
+["A","主管，有两个箱子被压坏了。","zhǔguǎn, yǒu liǎng ge xiāngzi bèi yāhuài le.","Quản lý ơi, có hai thùng bị đè hỏng rồi."],
+["B","里面的产品呢？","lǐmiàn de chǎnpǐn ne?","Còn sản phẩm bên trong thì sao?"],
+["A","有几个产品被刮伤了。","yǒu jǐ ge chǎnpǐn bèi guāshāng le.","Có mấy sản phẩm bị trầy xước rồi."],
+["B","你先把不良品隔离好，再把照片发给我。","nǐ xiān bǎ bùliángpǐn gélí hǎo, zài bǎ zhàopiàn fā gěi wǒ.","Bạn cách ly hàng lỗi trước, rồi gửi ảnh cho tôi."],
+["A","好的，我已经把箱子搬到旁边了。","hǎo de, wǒ yǐjīng bǎ xiāngzi bān dào pángbiān le.","Vâng, tôi đã chuyển thùng sang bên cạnh rồi."],
+["B","把标签也贴上，别拿错了。","bǎ biāoqiān yě tiē shàng, bié nácuò le.","Dán cả nhãn lên nữa, đừng để lấy nhầm."],
+["A","明白，我马上把表格填好。","míngbai, wǒ mǎshàng bǎ biǎogé tián hǎo.","Tôi hiểu rồi, tôi điền xong biểu mẫu ngay."],
+["B","好，辛苦了。","hǎo, xīnkǔ le.","Được, vất vả rồi."]],
+GRAM:[
+{short:"把",t:"Cấu trúc 1 · Câu chữ 把 (làm gì đó với một vật)",
+ mean:"Dùng khi muốn nói mình tác động lên một vật hoặc người cụ thể và làm cho nó thay đổi, chuyển chỗ hoặc có kết quả rõ ràng. Rất hay dùng khi dặn việc và báo cáo đã xử lý xong.",
+ forms:[
+  ["Công thức gốc: có kết quả","S + <b>把</b> + O + V + <b>kết quả</b> (<span class=\"zh\">好 / 完 / 干净</span>)","我们把不良品隔离好了。","wǒmen bǎ bùliángpǐn gélí hǎo le.","★ Chúng tôi đã cách ly hàng lỗi xong."],
+  ["Giao, gửi cho ai","S + <b>把</b> + O + V + <b>给</b> + người","我们把这批问题交给QC处理。","wǒmen bǎ zhè pī wèntí jiāogěi QC chǔlǐ.","★ Chúng tôi giao lô lỗi này cho QC xử lý."],
+  ["Chuyển đến, đặt ở đâu","S + <b>把</b> + O + V + <b>到 / 在</b> + nơi","请把箱子搬到仓库。","qǐng bǎ xiāngzi bān dào cāngkù.","Hãy chuyển thùng đến kho."],
+  ["Mang qua đây","S + <b>把</b> + O + V + <b>过来</b>","你把样品拿过来。","nǐ bǎ yàngpǐn ná guòlái.","Bạn mang mẫu qua đây."],
+  ["Dặn thứ tự công việc","先 + <b>把</b> + O + V + 好，再…","你们先把不良隔离好，再通知生产处理。","nǐmen xiān bǎ bùliáng gélí hǎo, zài tōngzhī shēngchǎn chǔlǐ.","★ Các bạn cách ly hàng lỗi trước, rồi báo sản xuất xử lý."],
+  ["Phủ định: chưa, không","S + <b>没 / 还没</b> + <b>把</b> + O + V + kết quả","我还没把表格填好。","wǒ hái méi bǎ biǎogé tián hǎo.","Tôi vẫn chưa điền xong biểu mẫu."],
+  ["Nhờ, hỏi","S + <b>可以</b> + <b>把</b> + O + V… + 吗？","你可以把照片发给我吗？","nǐ kěyǐ bǎ zhàopiàn fā gěi wǒ ma?","Bạn có thể gửi ảnh cho tôi không?"]],
+ notes:["Sau động từ phải có thêm thành phần (好, 完, 干净, 给…, 到…, 过来…). Sai: 我把机器修. Đúng: 我把机器修好了.","没, 还没, 可以, 已经, 马上 đứng trước 把. Sai: 我把表格没填好. Đúng: 我没把表格填好.","Vật sau 把 là vật đã xác định, người nghe biết là cái nào: 把这个箱子, 把不良品. Tránh nói 把一个箱子.","Không dùng 把 với 有, 是, 知道, 喜欢, 来, 去 vì không làm vật thay đổi. Sai: 我把原因知道了. Đúng: 我知道原因了.","Mẹo nhớ: “đem cái gì đó làm cho xong, sạch, đến nơi, đến tay ai”."],
+ practice:[
+  ["dich","Báo cáo: tôi đã lau máy sạch rồi.",[["机器","jīqì"],["擦干净","cā gānjìng"]],"我把机器擦干净了。","wǒ bǎ jīqì cā gānjìng le."],
+  ["dich","Nhờ: hãy gửi ảnh cho tổ trưởng.",[["照片","zhàopiàn"],["组长","zǔzhǎng"]],"请把照片发给组长。","qǐng bǎ zhàopiàn fā gěi zǔzhǎng."],
+  ["dich","Nhờ: hãy dán nhãn lên thùng.",[["标签","biāoqiān"],["贴在…上","tiē zài… shang"]],"请把标签贴在箱子上。","qǐng bǎ biāoqiān tiē zài xiāngzi shang."],
+  ["dich","Dặn tổ: các bạn cách ly hàng lỗi trước, rồi báo QC.",[["隔离好","gélí hǎo"],["通知","tōngzhī"]],"你们先把不良品隔离好，再通知QC。","nǐmen xiān bǎ bùliángpǐn gélí hǎo, zài tōngzhī QC."],
+  ["dich","Báo cáo: chúng tôi vẫn chưa phân loại xong hàng lỗi.",[["还没","hái méi"],["分类好","fēnlèi hǎo"]],"我们还没把不良品分类好。","wǒmen hái méi bǎ bùliángpǐn fēnlèi hǎo."],
+  ["sua","我把机器修。",[],"我把机器修好了。","wǒ bǎ jīqì xiū hǎo le.","Sau động từ 修 cần có kết quả: 好了."],
+  ["sua","我把表格没填好。",[],"我没把表格填好。","wǒ méi bǎ biǎogé tián hǎo.","没 phải đứng trước 把."]]},
+{short:"被",t:"Cấu trúc 2 · Câu bị động 被 (bị, được)",
+ mean:"Nhấn mạnh đối tượng bị tác động: cái gì bị ai làm sao. Hay dùng khi báo cáo lỗi, sai hỏng, ảnh hưởng. Vật bị tác động đứng đầu câu.",
+ forms:[
+  ["Công thức gốc","A + <b>被</b> + B + V + <b>了</b>","这批货被客户退回了。","zhè pī huò bèi kèhù tuìhuí le.","★ Lô hàng này bị khách trả về."],
+  ["Đã từng, số lần","A + <b>被</b> + B + V + <b>过</b> + số lần","数据被QC改过一次。","shùjù bèi QC gǎiguò yí cì.","★ Số liệu đã bị QC sửa lại một lần."],
+  ["Không nói rõ ai làm","A + <b>被</b> + V + 了","箱子被压坏了。","xiāngzi bèi yāhuài le.","Thùng bị đè hỏng rồi."],
+  ["Nói rõ ai làm hỏng","A + <b>被</b> + người + V + kết quả + 了","机器被他弄坏了。","jīqì bèi tā nònghuài le.","Máy bị anh ấy làm hỏng rồi."],
+  ["Phủ định: không bị","A + <b>没</b> + <b>被</b> + B + V + kết quả","这批货没被客户退回。","zhè pī huò méi bèi kèhù tuìhuí.","Lô hàng này không bị khách trả về."],
+  ["Việc tốt: được khen","A + <b>被</b> + B + <b>表扬</b> + 了","我们组被主管表扬了。","wǒmen zǔ bèi zhǔguǎn biǎoyáng le.","Tổ chúng tôi được quản lý khen rồi."],
+  ["Hỏi ai làm","A + <b>被</b> + <b>谁</b> + V + 了？","我的手套被谁拿错了？","wǒ de shǒutào bèi shéi nácuò le?","Găng tay của tôi bị ai lấy nhầm rồi?"]],
+ notes:["Người làm đứng ngay sau 被, trước động từ. Sai: 机器被弄坏他了. Đúng: 机器被他弄坏了.","没, 已经, 会, 可能 đứng trước 被. Sai: 这批货被客户没退回.","Đã có 没 thì bỏ 了 ở cuối. Sai: 这批货没被客户退回了. Đúng: 这批货没被客户退回.","Sau động từ cần có 了, 过 hoặc kết quả. Sai: 机器被他修. Đúng: 机器被他修好了.","Không phải chữ “được” nào cũng dịch là 被. “Biểu mẫu được điền xong rồi” nói tự nhiên là 表格填好了, không cần 被."],
+ cmp:{t:"Phân biệt 把 và 被 (cùng một việc, đổi chỗ người và vật)",items:[["把: người làm đứng đầu","他把机器弄坏了。","tā bǎ jīqì nònghuài le.","Anh ấy làm hỏng máy rồi."],["被: vật bị tác động đứng đầu","机器被他弄坏了。","jīqì bèi tā nònghuài le.","Máy bị anh ấy làm hỏng rồi."]]},
+ practice:[
+  ["dich","Báo cáo: nhãn bị dán nhầm rồi.",[["标签","biāoqiān"],["贴错","tiēcuò"]],"标签被贴错了。","biāoqiān bèi tiēcuò le."],
+  ["dich","Báo cáo: sản phẩm bị làm bẩn rồi.",[["产品","chǎnpǐn"],["弄脏","nòngzāng"]],"产品被弄脏了。","chǎnpǐn bèi nòngzāng le."],
+  ["dich","Găng tay của tôi bị anh ấy lấy nhầm rồi.",[["手套","shǒutào"],["拿错","nácuò"]],"我的手套被他拿错了。","wǒ de shǒutào bèi tā nácuò le."],
+  ["dich","Khoe: tổ chúng tôi được quản lý khen rồi.",[["我们组","wǒmen zǔ"],["表扬","biǎoyáng"]],"我们组被主管表扬了。","wǒmen zǔ bèi zhǔguǎn biǎoyáng le."],
+  ["dich","Anh ấy đi muộn rồi, nên bị trừ tiền rồi.",[["迟到","chídào"],["扣钱","kòu qián"]],"他迟到了，所以被扣钱了。","tā chídào le, suǒyǐ bèi kòu qián le."],
+  ["sua","机器被弄坏他了。",[],"机器被他弄坏了。","jīqì bèi tā nònghuài le.","Người làm (他) đứng ngay sau 被."],
+  ["sua","这批货没被客户退回了。",[],"这批货没被客户退回。","zhè pī huò méi bèi kèhù tuìhuí.","Đã có 没 thì bỏ 了."]]}],
+
+JUDGE:[
+["我们把不良品隔离好了。","wǒmen bǎ bùliángpǐn gélí hǎo le.",1,"Đúng: S + 把 + O + V + kết quả 好了."],
+["我把机器修。","wǒ bǎ jīqì xiū.",0,"Thiếu kết quả sau động từ. Đúng: 我把机器修好了。"],
+["我把表格没填好。","wǒ bǎ biǎogé méi tián hǎo.",0,"没 đứng trước 把. Đúng: 我没把表格填好。"],
+["我还没把表格填好。","wǒ hái méi bǎ biǎogé tián hǎo.",1,"Đúng: 还没 đứng trước 把."],
+["请把箱子搬到仓库。","qǐng bǎ xiāngzi bān dào cāngkù.",1,"Đúng: 把 + O + V + 到 + nơi."],
+["请搬到仓库把箱子。","qǐng bān dào cāngkù bǎ xiāngzi.",0,"把 + O phải đứng trước động từ. Đúng: 请把箱子搬到仓库。"],
+["我把原因知道了。","wǒ bǎ yuányīn zhīdào le.",0,"知道 không dùng với 把. Đúng: 我知道原因了。"],
+["你可以把照片发给我吗？","nǐ kěyǐ bǎ zhàopiàn fā gěi wǒ ma?",1,"Đúng: 可以 đứng trước 把."],
+["这批货被客户退回了。","zhè pī huò bèi kèhù tuìhuí le.",1,"Đúng: vật + 被 + người + V + 了."],
+["这批货把客户退回了。","zhè pī huò bǎ kèhù tuìhuí le.",0,"Lô hàng là vật bị trả về nên dùng 被. Đúng: 这批货被客户退回了。"],
+["机器被弄坏他了。","jīqì bèi nònghuài tā le.",0,"Người làm đứng ngay sau 被. Đúng: 机器被他弄坏了。"],
+["箱子被压坏了。","xiāngzi bèi yāhuài le.",1,"Đúng: không cần nói rõ ai làm."],
+["这批货没被客户退回了。","zhè pī huò méi bèi kèhù tuìhuí le.",0,"Đã có 没 thì bỏ 了. Đúng: 这批货没被客户退回。"],
+["数据被QC改过一次。","shùjù bèi QC gǎiguò yí cì.",1,"Đúng: 被 + người + V + 过 + số lần."],
+["我们组被主管表扬了。","wǒmen zǔ bèi zhǔguǎn biǎoyáng le.",1,"Đúng: 被 dùng được cả với việc tốt như được khen."],
+["手套被他拿错了。","shǒutào bèi tā nácuò le.",1,"Đúng: vật + 被 + người + V + kết quả + 了."]],
+
+FILL:[
+["我们＿＿不良品隔离好了。","把",["被","对","在"],"wǒmen bǎ bùliángpǐn gélí hǎo le.","Chúng tôi đã cách ly hàng lỗi xong.","Người làm đứng đầu → 把."],
+["这批货＿＿客户退回了。","被",["把","对","在"],"zhè pī huò bèi kèhù tuìhuí le.","Lô hàng này bị khách trả về.","Vật bị tác động đứng đầu → 被."],
+["请把箱子搬＿＿仓库。","到",["好","完","了"],"qǐng bǎ xiāngzi bān dào cāngkù.","Hãy chuyển thùng đến kho.","Chuyển đến nơi nào → V + 到 + nơi."],
+["请把照片发＿＿组长。","给",["在","好","完"],"qǐng bǎ zhàopiàn fā gěi zǔzhǎng.","Hãy gửi ảnh cho tổ trưởng.","Gửi cho ai → V + 给 + người."],
+["请把标签贴＿＿箱子上。","在",["完","给","过"],"qǐng bǎ biāoqiān tiē zài xiāngzi shang.","Hãy dán nhãn lên thùng.","Ở trên vật nào → V + 在 + … + 上."],
+["我把机器擦＿＿了。","干净",["过来","退回","表扬"],"wǒ bǎ jīqì cā gānjìng le.","Tôi đã lau máy sạch rồi.","Sau động từ cần kết quả: 干净."],
+["你把样品拿＿＿。","过来",["干净","弄坏","表扬"],"nǐ bǎ yàngpǐn ná guòlái.","Bạn mang mẫu qua đây."],
+["我还＿＿把表格填好。","没",["被","很","别"],"wǒ hái méi bǎ biǎogé tián hǎo.","Tôi vẫn chưa điền xong biểu mẫu.","没 đứng trước 把."],
+["下班以前，请把机器＿＿。","关掉",["表扬","拿错","退回"],"xiàbān yǐqián, qǐng bǎ jīqì guāndiào.","Trước khi tan ca, hãy tắt máy đi."],
+["箱子被＿＿了。","压坏",["干净","照片","手套"],"xiāngzi bèi yāhuài le.","Thùng bị đè hỏng rồi.","Sau 被 là động từ."],
+["我的手套被他＿＿了。","拿错",["表扬","填好","关掉"],"wǒ de shǒutào bèi tā nácuò le.","Găng tay của tôi bị anh ấy lấy nhầm rồi."],
+["我们组被主管＿＿了。","表扬",["填好","贴上","关掉"],"wǒmen zǔ bèi zhǔguǎn biǎoyáng le.","Tổ chúng tôi được quản lý khen rồi."],
+["他迟到了，所以被＿＿了。","扣钱",["压坏","贴上","填好"],"tā chídào le, suǒyǐ bèi kòu qián le.","Anh ấy đi muộn nên bị trừ tiền rồi."],
+["数据被QC改＿＿一次。","过",["在","给","到"],"shùjù bèi QC gǎiguò yí cì.","Số liệu đã bị QC sửa lại một lần.","Đã từng → V + 过 + số lần."]],
+PY:{"把":"bǎ","被":"bèi","对":"duì","在":"zài","到":"dào","好":"hǎo","完":"wán","了":"le","给":"gěi","过":"guò","干净":"gānjìng","过来":"guòlái","退回":"tuìhuí","表扬":"biǎoyáng","弄坏":"nònghuài","没":"méi","很":"hěn","别":"bié","关掉":"guāndiào","拿错":"nácuò","压坏":"yāhuài","照片":"zhàopiàn","手套":"shǒutào","填好":"tián hǎo","贴上":"tiē shàng","扣钱":"kòu qián"},
+
+ORDER:[
+[["我们","把","不良品","隔离","好了"],"wǒmen bǎ bùliángpǐn gélí hǎo le.","Chúng tôi đã cách ly hàng lỗi xong."],
+[["请","把箱子","搬到","仓库"],"qǐng bǎ xiāngzi bān dào cāngkù.","Hãy chuyển thùng đến kho."],
+[["我","还没","把","表格","填好"],"wǒ hái méi bǎ biǎogé tián hǎo.","Tôi vẫn chưa điền xong biểu mẫu."],
+[["请","把标签","贴在","箱子上"],"qǐng bǎ biāoqiān tiē zài xiāngzi shang.","Hãy dán nhãn lên thùng."],
+[["你","可以","把照片","发给我","吗"],"nǐ kěyǐ bǎ zhàopiàn fā gěi wǒ ma?","Bạn có thể gửi ảnh cho tôi không?"],
+[["这批货","被","客户","退回了"],"zhè pī huò bèi kèhù tuìhuí le.","Lô hàng này bị khách trả về."],
+[["数据","被","QC","改过","一次"],"shùjù bèi QC gǎiguò yí cì.","Số liệu đã bị QC sửa lại một lần."],
+[["我的手套","被","他","拿错了"],"wǒ de shǒutào bèi tā nácuò le.","Găng tay của tôi bị anh ấy lấy nhầm rồi."],
+[["我们组","被","主管","表扬了"],"wǒmen zǔ bèi zhǔguǎn biǎoyáng le.","Tổ chúng tôi được quản lý khen rồi."],
+[["这批货","没","被客户","退回"],"zhè pī huò méi bèi kèhù tuìhuí.","Lô hàng này không bị khách trả về."]],
+
+CHOICE:[
+{vi:"Chúng tôi giao lô lỗi này cho QC xử lý.",c:["我们把这批问题交给QC处理。","wǒmen bǎ zhè pī wèntí jiāogěi QC chǔlǐ."],w:[["我们被这批问题交给QC处理。","wǒmen bèi zhè pī wèntí jiāogěi QC chǔlǐ."],["我们交给QC处理把这批问题。","wǒmen jiāogěi QC chǔlǐ bǎ zhè pī wèntí."]],why:"把 + O đứng trước động từ; giao cho ai → 交给 + người."},
+{vi:"Tôi đã lau máy sạch rồi.",c:["我把机器擦干净了。","wǒ bǎ jīqì cā gānjìng le."],w:[["我把机器干净擦了。","wǒ bǎ jīqì gānjìng cā le."],["我擦干净把机器了。","wǒ cā gānjìng bǎ jīqì le."]],why:"Thứ tự: 把 + O + V + kết quả (擦 + 干净)."},
+{vi:"Tôi vẫn chưa điền xong biểu mẫu.",c:["我还没把表格填好。","wǒ hái méi bǎ biǎogé tián hǎo."],w:[["我把表格还没填好。","wǒ bǎ biǎogé hái méi tián hǎo."],["我还没把填好表格。","wǒ hái méi bǎ tián hǎo biǎogé."]],why:"还没 đứng trước 把; sau 把 là vật."},
+{vi:"Hãy mang mẫu qua đây.",c:["请把样品拿过来。","qǐng bǎ yàngpǐn ná guòlái."],w:[["请把拿过来样品。","qǐng bǎ ná guòlái yàngpǐn."],["请被样品拿过来。","qǐng bèi yàngpǐn ná guòlái."]],why:"把 + O (样品) + V (拿) + 过来."},
+{vi:"Lô hàng này bị khách trả về.",c:["这批货被客户退回了。","zhè pī huò bèi kèhù tuìhuí le."],w:[["客户被这批货退回了。","kèhù bèi zhè pī huò tuìhuí le."],["这批货把客户退回了。","zhè pī huò bǎ kèhù tuìhuí le."]],why:"Vật bị tác động đứng đầu, người làm đứng sau 被."},
+{vi:"Máy bị anh ấy làm hỏng rồi.",c:["机器被他弄坏了。","jīqì bèi tā nònghuài le."],w:[["机器被弄坏他了。","jīqì bèi nònghuài tā le."],["机器把他弄坏了。","jīqì bǎ tā nònghuài le."]],why:"Người làm đứng ngay sau 被, trước động từ."},
+{vi:"Lô hàng này không bị khách trả về.",c:["这批货没被客户退回。","zhè pī huò méi bèi kèhù tuìhuí."],w:[["这批货被客户没退回。","zhè pī huò bèi kèhù méi tuìhuí."],["这批货没被客户退回了。","zhè pī huò méi bèi kèhù tuìhuí le."]],why:"没 đứng trước 被 và bỏ 了."},
+{vi:"Nhãn bị dán nhầm rồi.",c:["标签被贴错了。","biāoqiān bèi tiēcuò le."],w:[["标签把贴错了。","biāoqiān bǎ tiēcuò le."],["被标签贴错了。","bèi biāoqiān tiēcuò le."]],why:"Vật (标签) đứng đầu; không cần nói ai làm."},
+{vi:"Tổ chúng tôi được quản lý khen rồi.",c:["我们组被主管表扬了。","wǒmen zǔ bèi zhǔguǎn biǎoyáng le."],w:[["主管被我们组表扬了。","zhǔguǎn bèi wǒmen zǔ biǎoyáng le."],["我们组被表扬主管了。","wǒmen zǔ bèi biǎoyáng zhǔguǎn le."]],why:"Người được khen đứng đầu, người khen đứng sau 被."},
+{vi:"Cách ly hàng lỗi trước, rồi báo QC.",c:["先把不良品隔离好，再通知QC。","xiān bǎ bùliángpǐn gélí hǎo, zài tōngzhī QC."],w:[["把不良品先隔离好再，通知QC。","bǎ bùliángpǐn xiān gélí hǎo zài, tōngzhī QC."],["先被不良品隔离好，再通知QC。","xiān bèi bùliángpǐn gélí hǎo, zài tōngzhī QC."]],why:"先 + 把 + O + V + 好，再 + việc tiếp theo."}],
+
+SAY:[
+["Báo cáo quản lý: chúng tôi đã cách ly hàng lỗi xong.","我们把不良品隔离好了。","wǒmen bǎ bùliángpǐn gélí hǎo le."],
+["Báo tin xấu: lô hàng này bị khách trả về.","这批货被客户退回了。","zhè pī huò bèi kèhù tuìhuí le."],
+["Nhờ đồng nghiệp chuyển thùng này đến kho.","请把这个箱子搬到仓库。","qǐng bǎ zhège xiāngzi bān dào cāngkù."],
+["Báo cáo: có hai thùng bị đè hỏng.","有两个箱子被压坏了。","yǒu liǎng ge xiāngzi bèi yāhuài le."],
+["Quản lý cần xem lỗi. Nhờ bạn cùng tổ gửi ảnh cho quản lý.","请把照片发给主管。","qǐng bǎ zhàopiàn fā gěi zhǔguǎn."],
+["Sắp tan ca. Dặn bạn mới tắt máy đi.","下班以前，请把机器关掉。","xiàbān yǐqián, qǐng bǎ jīqì guāndiào."],
+["Không thấy găng tay đâu. Hỏi xem ai lấy nhầm.","我的手套被谁拿错了？","wǒ de shǒutào bèi shéi nácuò le?"],
+["Quản lý hỏi biểu mẫu. Trả lời: tôi vẫn chưa điền xong.","我还没把表格填好。","wǒ hái méi bǎ biǎogé tián hǎo."],
+["Báo cáo: số liệu đã bị QC sửa lại một lần.","数据被QC改过一次。","shùjù bèi QC gǎiguò yí cì."],
+["Khoe với bạn: tổ mình được quản lý khen rồi.","我们组被主管表扬了。","wǒmen zǔ bèi zhǔguǎn biǎoyáng le."]]
+};
+/* 把 hay 被: câu có chỗ trống, đáp án, pinyin, nghĩa */
+CFG.BB=[
+["他＿＿机器弄坏了。","把","tā bǎ jīqì nònghuài le.","Anh ấy làm hỏng máy rồi."],
+["机器＿＿他弄坏了。","被","jīqì bèi tā nònghuài le.","Máy bị anh ấy làm hỏng rồi."],
+["我＿＿工具放在这里了。","把","wǒ bǎ gōngjù fàng zài zhèlǐ le.","Tôi để dụng cụ ở đây rồi."],
+["产品＿＿弄脏了。","被","chǎnpǐn bèi nòngzāng le.","Sản phẩm bị làm bẩn rồi."],
+["请＿＿标签贴上。","把","qǐng bǎ biāoqiān tiē shàng.","Hãy dán nhãn lên."],
+["标签＿＿他贴错了。","被","biāoqiān bèi tā tiēcuò le.","Nhãn bị anh ấy dán nhầm rồi."],
+["他们＿＿机器修好了。","把","tāmen bǎ jīqì xiū hǎo le.","Họ đã sửa xong máy rồi."],
+["他＿＿主管表扬了。","被","tā bèi zhǔguǎn biǎoyáng le.","Anh ấy được quản lý khen."],
+["你＿＿样品拿过来。","把","nǐ bǎ yàngpǐn ná guòlái.","Bạn mang mẫu qua đây."],
+["箱子＿＿压坏了。","被","xiāngzi bèi yāhuài le.","Thùng bị đè hỏng rồi."],
+["我们＿＿问题点标注好了。","把","wǒmen bǎ wèntí diǎn biāozhù hǎo le.","Chúng tôi đã đánh dấu xong điểm lỗi."],
+["这批货＿＿客户退回了。","被","zhè pī huò bèi kèhù tuìhuí le.","Lô hàng này bị khách trả về."]];
+/* đổi 把 ↔ 被: người, vật, động từ */
+CFG.SWAP=[
+["他","tā","机器","jīqì","弄坏了","nònghuài le"],
+["客户","kèhù","这批货","zhè pī huò","退回了","tuìhuí le"],
+["QC","QC","数据","shùjù","改过一次","gǎiguò yí cì"],
+["他","tā","我的手套","wǒ de shǒutào","拿错了","nácuò le"],
+["QC","QC","这批不良品","zhè pī bùliángpǐn","隔离了","gélí le"],
+["小王","Xiǎo Wáng","标签","biāoqiān","贴错了","tiēcuò le"],
+["组长","zǔzhǎng","样品","yàngpǐn","拿走了","názǒu le"],
+["他","tā","产品","chǎnpǐn","弄脏了","nòngzāng le"]];
+CFG.games=[
+{id:"vocab",type:"custom",name:"Từ mở rộng",desc:"Ôn 18 từ mới: nhìn chữ chọn nghĩa, nhìn nghĩa chọn chữ.",make:H=>{
+  const all=CFG.VOC.flatMap(g=>g[1]);
+  return H.shuf(all).slice(0,10).map((v,i)=>{
+    const ds=H.shuf(all.filter(x=>x!==v)).slice(0,3),z=i%2===0;
+    return{prompt:z?`<div class="big zh">${H.esc(v[0])}</div><div class="py">${H.esc(v[1])}</div><div style="margin-top:8px">${H.spk(v[0])}</div>`:`<div class="hint" style="margin:0 0 8px">Từ nào có nghĩa là</div><div class="sent">${H.esc(v[2])}</div>`,
+     opts:[v,...ds].map(x=>({html:z?H.esc(x[2]):H.zhpy(x[0],x[1]),ok:x===v})),
+     after:`${H.spk(v[3])}${H.zhpy(v[3],v[4])}<span>${H.esc(v[5])}</span>`,sayAfter:v[3]}})}},
+{id:"judge",type:"judge",name:"Đúng hay sai",desc:"Nhận ra lỗi hay gặp với câu 把 và câu 被."},
+{id:"bb",type:"custom",name:"把 hay 被?",desc:"Người làm đứng đầu dùng 把; vật bị tác động đứng đầu dùng 被.",make:H=>H.shuf(CFG.BB).slice(0,10).map(s=>{
+  const isB=s[1]==="把",full=s[0].replace("＿＿",s[1]);
+  return{prompt:`<div class="sent zh">${H.esc(s[0]).replace("＿＿",'<span class="blank"></span>')}</div><div class="hint">${H.esc(s[3])}</div>`,
+   opts:[{html:H.zhpy("把","bǎ"),ok:isB},{html:H.zhpy("被","bèi"),ok:!isB}],
+   after:`${H.spk(full)}${H.zhpy(full,s[2])}<span>${isB?"Nói về người làm và cách xử lý vật → 把.":"Chủ ngữ là người, vật chịu tác động → 被."}</span>`,sayAfter:full}})},
+{id:"fill",type:"fill",name:"Điền từ",desc:"把 / 被 / 到 / 给 / 在 / 没, kết quả sau động từ và từ mở rộng."},
+{id:"swap",type:"custom",name:"Đổi 把 ↔ 被",desc:"Cùng một việc, đổi câu chủ động sang bị động và ngược lại.",make:H=>H.shuf(CFG.SWAP).map((s,i)=>{
+  const mk=(a,ap,m,mp,b,bp)=>[a+m+b+s[4]+"。",`${ap} ${mp} ${bp} ${s[5]}.`];
+  const ba=mk(s[0],s[1],"把","bǎ",s[2],s[3]),bei=mk(s[2],s[3],"被","bèi",s[0],s[1]);
+  const w1=mk(s[0],s[1],"被","bèi",s[2],s[3]),w2=mk(s[2],s[3],"把","bǎ",s[0],s[1]);
+  const toBei=i%2===0,q=toBei?ba:bei,a=toBei?bei:ba;
+  return{prompt:`<div class="hint" style="margin:0 0 8px">Đổi sang câu ${toBei?"被":"把"}, giữ nguyên nghĩa</div><div class="sent zh">${H.esc(q[0])}</div><div class="py">${H.esc(q[1])}</div><div style="margin-top:8px">${H.spk(q[0])}</div>`,
+   opts:[{html:H.zhpy(a[0],a[1]),ok:true},{html:H.zhpy(w1[0],w1[1])},{html:H.zhpy(w2[0],w2[1])}],
+   after:`${H.spk(a[0])}${H.zhpy(a[0],a[1])}<span>Người làm + 把 + vật… = Vật + 被 + người làm…</span>`,sayAfter:a[0]}})},
+{id:"choice",type:"choice",name:"Chọn câu đúng",desc:"Đọc nghĩa tiếng Việt, chọn câu tiếng Trung đúng ngữ pháp."},
+{id:"order",type:"order",name:"Sắp xếp câu",desc:"Xếp cụm từ thành câu đúng."}];
+</script>
+<script>
+{
+const C=window.CFG;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let store={};try{store=JSON.parse(localStorage.getItem(C.key)||'{}')||{}}catch(e){}
+store.done=store.done||{};
+const save=()=>{try{localStorage.setItem(C.key,JSON.stringify(store))}catch(e){}};
+const st={py:store.py!==false,team:false,A:0,B:0,turn:'A',slow:store.slow!==false};
+
+const hasTTS='speechSynthesis' in window;let zhVoice=null;
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}};
+if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const mkU=t=>{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=st.slow?0.75:1;return u};
+function say(t){if(!hasTTS)return;try{speechSynthesis.cancel();speechSynthesis.speak(mkU(t))}catch(e){}}
+const ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const spk=(t,lg)=>`<button class="spk${lg?' lg':''}" data-say="${esc(t)}" aria-label="Nghe">${ICON}</button>`;
+const zhpy=(z,p)=>`<span class="zh">${esc(z)}</span><span class="py">${esc(p)}</span>`;
+const H={esc,shuf,spk,zhpy,say};
+
+/* bảng tiến độ */
+const GAMES=C.games;
+const NUM=[["一","yī"],["二","èr"],["三","sān"],["四","sì"],["五","wǔ"],["六","liù"],["七","qī"],["八","bā"],["九","jiǔ"]];
+function board(){
+  const ok=g=>(store.done[g.id]||0)>=0.7;
+  $('#slots').style.gridTemplateColumns=`repeat(${GAMES.length},minmax(0,1fr))`;
+  $('#slots').innerHTML=GAMES.map(g=>`<div class="slot${ok(g)?' on':''}" title="${esc(g.name)}">${esc(g.name)}</div>`).join('');
+  const n=GAMES.filter(ok).length,ten=Math.max(1,Math.round(n/GAMES.length*10));let z,p,s;
+  if(n===0){z="还没开始检查。";p="hái méi kāishǐ jiǎnchá.";s="待检"}
+  else if(n===GAMES.length){z="全部合格了！";p="quánbù hégé le!";s="合格"}
+  else{const t=Math.min(ten,9);z=`已经完成${NUM[t-1][0]}成了。`;p=`yǐjīng wánchéng ${NUM[t-1][1]} chéng le.`;s="检查中"}
+  $('#stamp').textContent=s;$('#repzh').textContent=z;$('#reppy').textContent=p;
+}
+
+/* khung bài tập */
+const teamBar=()=>`<div class="teams"><button class="chip${st.team?' on':''}" id="teamBtn">Chơi theo 2 đội: ${st.team?'bật':'tắt'}</button>${st.team?`<span class="score${st.turn==='A'?' cur':''}">Đội A: ${st.A}</span><span class="score${st.turn==='B'?' cur':''}">Đội B: ${st.B}</span><button class="chip" id="resetBtn">Đặt lại điểm</button>`:'<small class="lead" style="margin:0">Bật khi chơi trên lớp: hai đội trả lời luân phiên, máy tự cộng điểm.</small>'}</div>`;
+const head=(title,info)=>`<div class="ghead"><button class="back" data-act="home">← Chọn bài khác</button><b>${esc(title)}</b><span>${info}</span></div>${st.team?`<div class="turn">Lượt: Đội ${st.turn}</div>`:''}`;
+function point(ok){if(!st.team)return;if(ok)st[st.turn]++;st.turn=st.turn==='A'?'B':'A'}
+function bindTeam(){const t=$('#teamBtn');if(t)t.onclick=()=>{st.team=!st.team;st.A=st.B=0;st.turn='A';$('.teams').outerHTML=teamBar();bindTeam()};const r=$('#resetBtn');if(r)r.onclick=()=>{st.A=st.B=0;st.turn='A';$('.teams').outerHTML=teamBar();bindTeam()}}
+function finish(id,score,n,again){
+  const r=score/n;store.done[id]=Math.max(store.done[id]||0,r);save();board();
+  const msg=r>=0.9?"Xuất sắc! 太棒了！":r>=0.7?"Đạt rồi! 很好！":"Cố thêm một lượt nhé! 加油！";
+  $('#stage').innerHTML=`${teamBar()}<div class="result"><div class="big">${score}/${n}</div><p><b>${msg}</b></p>${st.team?`<p>Đội A: ${st.A} điểm · Đội B: ${st.B} điểm</p>`:''}<button class="next" data-act="again">Làm lại</button> <button class="back" data-act="home">Chọn bài khác</button></div>`;
+  $('#stage').querySelector('[data-act=again]').onclick=again;bindTeam();
+}
+function runMCQ(g){
+  const judge=g.type==='judge',qs=MAKE[g.type](g);let i=0,score=0;
+  const show=()=>{
+    const q=qs[i],opts=judge?q.opts:shuf(q.opts);let done=false;
+    $('#stage').innerHTML=head(g.name,`Câu ${i+1}/${qs.length} · Đúng ${score}`)+`<div class="qbox">${q.prompt}</div><div class="${judge?'judge':'opts'}">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o.html}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+    $('#stage').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(done)return;done=true;const o=opts[+b.dataset.k];
+      $('#stage').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.k].ok)x.classList.add('right')});
+      if(!o.ok)b.classList.add('wrong');else score++;point(o.ok);
+      $('#fb').innerHTML=`<div class="fbline"><b style="color:var(--${o.ok?'ok':'bad'})">${o.ok?'Đúng rồi!':'Chưa đúng.'}</b>${q.after||''}</div><button class="next" id="nx">${i+1<qs.length?'Câu tiếp →':'Xem kết quả'}</button>`;
+      if(q.sayAfter)say(q.sayAfter);
+      $('#nx').onclick=()=>{i++;i<qs.length?show():finish(g.id,score,qs.length,()=>runMCQ(g))};$('#nx').focus();
+    });
+    if(q.auto)say(q.auto);
+  };
+  show();
+}
+const MAKE={
+ judge:()=>shuf(C.JUDGE).slice(0,10).map(j=>({
+  prompt:`<div class="hint" style="margin:0 0 8px">Câu này đúng hay sai?</div><div class="big2 zh">${esc(j[0])}</div><div class="py">${esc(j[1])}</div><div style="margin-top:8px">${spk(j[0])}</div>`,
+  opts:[{html:'Đúng ✓',ok:j[2]===1},{html:'Sai ✗',ok:j[2]===0}],after:`<span>${esc(j[3])}</span>`})),
+ fill:()=>shuf(C.FILL).slice(0,10).map(f=>{const full=f[0].replace('＿＿',f[1]);return{
+  prompt:`<div class="sent zh">${esc(f[0]).replace('＿＿','<span class="blank"></span>')}</div><div class="hint">${esc(f[4])}</div>`,
+  opts:[{html:zhpy(f[1],C.PY[f[1]]||''),ok:true},...f[2].map(o=>({html:zhpy(o,C.PY[o]||'')}))],after:`${spk(full)}${zhpy(full,f[3])}${f[5]?`<span>${esc(f[5])}</span>`:''}`,sayAfter:full}}),
+ choice:()=>shuf(C.CHOICE).slice(0,8).map(c=>({
+  prompt:`<div class="hint" style="margin:0 0 8px">Nói câu này bằng tiếng Trung thế nào?</div><div class="sent">${esc(c.vi)}</div>`,
+  opts:[{html:zhpy(c.c[0],c.c[1]),ok:true},...c.w.map(w=>({html:zhpy(w[0],w[1])}))],
+  after:`${spk(c.c[0])}${zhpy(c.c[0],c.c[1])}<span>${esc(c.why)}</span>`,sayAfter:c.c[0]})),
+ custom:g=>g.make(H)
+};
+function runOrder(g){
+  const qs=shuf(C.ORDER).slice(0,6);let i=0,score=0;
+  const show=()=>{
+    const q=qs[i];let pool=shuf(q[0].map(t=>({t})));
+    while(pool.map(x=>x.t).join('')===q[0].join(''))pool=shuf(pool);
+    let ans=[],done=false;
+    const draw=()=>{
+      $('#stage').innerHTML=head(g.name,`Câu ${i+1}/${qs.length} · Đúng ${score}`)+`<div class="qbox"><div class="sent">${esc(q[2])}</div><div class="hint">Bấm các cụm từ theo đúng thứ tự</div></div><div class="ans">${ans.map((x,j)=>`<button class="tok zh" data-a="${j}">${esc(x.t)}</button>`).join('')}</div><div class="pool">${pool.map((x,j)=>`<button class="tok zh" data-p="${j}">${esc(x.t)}</button>`).join('')}</div><div class="fb" id="fb">${ans.length===q[0].length&&!done?'<button class="next" id="ck">Kiểm tra</button>':''}</div>`;
+      $('#stage').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(done)return;ans.push(pool.splice(+b.dataset.p,1)[0]);draw()});
+      $('#stage').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(done)return;pool.push(ans.splice(+b.dataset.a,1)[0]);draw()});
+      const ck=$('#ck');if(ck)ck.onclick=()=>{
+        done=true;const ok=ans.map(x=>x.t).join('')===q[0].join('');if(ok)score++;point(ok);
+        const full=q[0].join('')+(q[1].trim().endsWith('?')?'？':'。');
+        $('#fb').innerHTML=`<div class="fbline"><b style="color:var(--${ok?'ok':'bad'})">${ok?'Đúng rồi!':'Chưa đúng. Câu đúng là:'}</b>${spk(full)}${zhpy(full,q[1])}</div><button class="next" id="nx">${i+1<qs.length?'Câu tiếp →':'Xem kết quả'}</button>`;
+        say(full);$('#nx').onclick=()=>{i++;i<qs.length?show():finish(g.id,score,qs.length,()=>runOrder(g))};
+      };
+    };
+    draw();
+  };
+  show();
+}
+const start=g=>g.type==='order'?runOrder(g):runMCQ(g);
+
+/* các trang */
+function home(){
+  $('#stage').innerHTML=teamBar()+`<div class="grid">${GAMES.map(g=>{const b=store.done[g.id];return`<button class="gcard" data-g="${g.id}"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small>${b?`<span class="best">${b>=0.7?'Đã đạt':'Đã làm'} · tốt nhất ${Math.round(b*100)}%</span>`:''}</button>`}).join('')}</div>`;
+  $('#stage').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{start(GAMES.find(g=>g.id===b.dataset.g));window.scrollTo({top:$('main').offsetTop-60,behavior:'smooth'})});
+  bindTeam();
+}
+const ex=e=>`<div class="exl">${spk(e[0])}<div><div class="zh">${esc(e[0])}</div><div class="py">${esc(e[1])}</div><div class="vi">${esc(e[2])}</div></div></div>`;
+const thy=(g,k)=>`<section class="gram" id="ct${k+1}"><h3>${esc(g.t)}</h3><p class="mean">${esc(g.mean)}</p>
+<h4>Công thức và ví dụ</h4><div class="forms">${g.forms.map(f=>`<div class="form"><div class="fl"><span class="lab">${esc(f[0])}</span><div class="fm">${f[1]}</div></div>${ex(f.slice(2))}</div>`).join('')}</div>
+${g.dirs?`<h4>Phương hướng hay dùng</h4><div class="dirs">${g.dirs.map(d=>`<span class="dchip">${spk(d[0])}<span class="zh">${esc(d[0])}</span><span class="py">${esc(d[1])}</span><span>${esc(d[2])}</span></span>`).join('')}</div>`:''}
+<h4>Lưu ý và lỗi hay gặp</h4><ul class="tips">${g.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>
+${g.cmp?`<h4>${esc(g.cmp.t)}</h4><div class="cmp">${g.cmp.items.map(c=>`<div class="cbox"><span class="lab">${esc(c[0])}</span>${ex(c.slice(1))}</div>`).join('')}</div>`:''}
+${g.practice?`<div class="prac"><h4>Vận dụng · Thực hành ngay</h4><p class="lead" style="margin:0 0 10px">Tự nói hoặc gõ câu của mình trước, rồi bấm “Xem đáp án mẫu” để so. Trên lớp: gọi lần lượt từng bạn, mỗi bạn một câu.</p>${g.practice.map((p,j)=>`<div class="pitem"><div class="phead"><span class="lab">${p[0]==='sua'?'Sửa câu sai':'Nói bằng tiếng Trung'}</span><b>${j+1}.</b> ${p[0]==='sua'?`<span class="zh wrongzh">${esc(p[1])}</span>`:esc(p[1])}</div>${p[2].length?`<div class="dirs" style="margin:6px 0"><small style="color:var(--mut);align-self:center">Gợi ý từ:</small>${p[2].map(h=>`<span class="dchip" style="padding:3px 10px">${zhpy(h[0],h[1])}</span>`).join('')}</div>`:''}<textarea class="pin zh" rows="1" placeholder="Gõ câu tiếng Trung của bạn…" data-ans="${esc(p[3])}"></textarea><div class="prow"><button class="chip pshow">Xem đáp án mẫu</button><span class="pres"></span></div><div class="pans" hidden>${spk(p[3])}${zhpy(p[3],p[4])}${p[5]?`<span>${esc(p[5])}</span>`:''}</div></div>`).join('')}</div>`:''}</section>`;
+const VIEWS={
+ "ly-thuyet":()=>`<h2>Lý thuyết ngữ pháp ${esc(C.lesson)}</h2><p class="lead">Ví dụ đánh dấu ★ lấy từ slide, các ví dụ khác dùng từ vựng trong bài và từ mở rộng. Bấm loa để nghe.</p><div class="toc">${C.GRAM.map((g,k)=>`<a href="#ly-thuyet" data-jump="ct${k+1}">${esc(g.short)}</a>`).join('')}</div>${C.GRAM.map(thy).join('')}<button class="next" data-goto="tu-moi">Học từ mở rộng →</button>`,
+ "tu-moi":()=>`<h2>Từ mở rộng</h2><p class="lead">Từ đơn giản, dùng hằng ngày trong xưởng, ghép được ngay với 把 và 被. Bấm loa để nghe.</p><button class="chip" id="hideBtn">Che nghĩa để tự nhớ</button><div id="vocBox">${C.VOC.map(g=>`<h3>${esc(g[0])}</h3><div class="vcards">${g[1].map(v=>`<div class="vcard"><div class="row"><span class="zh">${esc(v[0])}</span>${spk(v[0])}</div><span class="py">${esc(v[1])}</span><span class="vi">${esc(v[2])}</span><div class="vex"><div class="row"><span class="zh">${esc(v[3])}</span>${spk(v[3])}</div><span class="py">${esc(v[4])}</span><div class="note">${esc(v[5])}</div></div></div>`).join('')}</div>`).join('')}</div><h3>Hội thoại mẫu: báo cáo thùng hàng bị hỏng</h3><p class="lead" style="margin-top:0">Ghép ngữ pháp và từ mở rộng. Trên lớp: hai bạn đóng vai A (công nhân) và B (quản lý), rồi đổi vai.</p><div>${C.DIALOG.map(d=>`<div class="line"><span class="who">${d[0]}</span>${spk(d[1])}<div><div class="zh">${esc(d[1])}</div><div class="py">${esc(d[2])}</div><div class="vi">${esc(d[3])}</div></div></div>`).join('')}</div><button class="next" data-goto="bai-tap">Làm bài tập →</button>`,
+ "bai-tap":()=>`<h2>Bài tập ngữ pháp</h2><p class="lead">Mỗi bài đạt từ 70% trở lên sẽ tô vàng một ô trên phiếu kiểm tra.</p><div class="warn" id="ttsWarn">Trình duyệt này chưa có giọng đọc tiếng Trung. Hãy mở trang bằng Chrome hoặc Edge để nghe được.</div><div id="stage"></div>`,
+ "noi":()=>`<h2>Nói theo tình huống</h2><p class="lead">Học viên tự nói câu tiếng Trung trước, rồi mới mở gợi ý. Trên lớp: gọi lần lượt từng bạn, mỗi bạn một tình huống.</p>${C.SAY.map((s,k)=>`<details><summary>${k+1}. ${esc(s[0])}</summary><div class="ansbox">Gợi ý: ${spk(s[1])} ${zhpy(s[1],s[2])}</div></details>`).join('')}`};
+function route(){
+  let v=location.hash.slice(1);if(!VIEWS[v])v="ly-thuyet";
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
+  $('#main').innerHTML=VIEWS[v]();
+  if(v==="bai-tap"){home();if(!hasTTS||(speechSynthesis.getVoices().length&&!zhVoice))$('#ttsWarn').style.display='block'}
+  const hb=$('#hideBtn');if(hb){const bx=$('#vocBox');hb.onclick=()=>{const on=bx.classList.toggle('hidevi');hb.classList.toggle('on',on);hb.textContent=on?'Hiện nghĩa (hoặc bấm từng thẻ để xem)':'Che nghĩa để tự nhớ';bx.querySelectorAll('.show').forEach(x=>x.classList.remove('show'))};bx.onclick=e=>{const c=e.target.closest('.vcard');if(c&&!e.target.closest('.spk')&&bx.classList.contains('hidevi'))c.classList.toggle('show')}}
+  const g=$('[data-goto]');if(g)g.onclick=()=>{location.hash=g.dataset.goto;window.scrollTo(0,0)};
+  document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'})});
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(location.hash.slice(1)===t.dataset.view)route();else location.hash=t.dataset.view});
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){e.stopPropagation();say(s.dataset.say)}const h=e.target.closest('[data-act=home]');if(h)home()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.pshow');if(!b)return;const it=b.closest('.pitem'),a=it.querySelector('.pans'),t=it.querySelector('.pin'),r=it.querySelector('.pres');const open=a.hidden;a.hidden=!open;b.textContent=open?'Ẩn đáp án':'Xem đáp án mẫu';
+ if(open){const n=x=>x.replace(/[\s，。？！,.?!]/g,'');const v=n(t.value);r.textContent=!v?'':v===n(t.dataset.ans)?'✓ Khớp đáp án mẫu!':'So sánh với đáp án mẫu nhé.';r.style.color=v===n(t.dataset.ans)?'var(--ok)':'var(--mut)';say(t.dataset.ans)}else r.textContent=''});
+const pyBtn=$('#pyBtn'),rateBtn=$('#rateBtn');
+const syncTools=()=>{document.body.classList.toggle('nopy',!st.py);pyBtn.textContent='Pinyin: '+(st.py?'bật':'tắt');pyBtn.classList.toggle('on',st.py);rateBtn.textContent='Tốc độ đọc: '+(st.slow?'chậm':'bình thường')};
+pyBtn.onclick=()=>{st.py=!st.py;store.py=st.py;save();syncTools()};
+rateBtn.onclick=()=>{st.slow=!st.slow;store.slow=st.slow;save();syncTools();say('你好')};
+syncTools();board();route();
+}
+
+</script>
+</body>
+</html>
